@@ -81,6 +81,26 @@ shared_objects = [
             Symbol("Py_foo_bar", None),
         ],
     ),
+    SharedObject(
+        baseline=PyVersion(3, 10),
+        computed=PyVersion(3, 10),
+        symbols=[
+            Symbol("PyType_GetModule", "global"),
+            Symbol("PyInit_foo", "global"),
+            Symbol("PyInitU_md_bja", "global"),
+        ],
+    ),
+    SharedObject(
+        baseline=PyVersion(3, 10),
+        computed=PyVersion(3, 10),
+        symbols=[
+            Symbol("PyType_GetModule", "global"),
+            Symbol("PyInitUfoo", "global"),
+        ],
+        non_abi3_symbols=[
+            Symbol("PyInitUfoo", None),
+        ],
+    ),
 ]
 
 
