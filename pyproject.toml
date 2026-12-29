@@ -14,7 +14,7 @@ classifiers = [
   "Topic :: Security",
 ]
 dependencies = [
-  "abi3info >= 2026.09.25",
+  "abi3info >= 2026.12.29",
   "kaitaistruct ~= 0.10",
   "packaging >= 21.3",
   "pefile >= 2022.5.30",

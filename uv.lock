@@ -42,7 +42,7 @@ test = [
 
 [package.metadata]
 requires-dist = [
-    { name = "abi3info", specifier = ">=2026.9.25" },
+    { name = "abi3info", specifier = ">=2026.12.29" },
     { name = "kaitaistruct", specifier = "~=0.10" },
     { name = "packaging", specifier = ">=21.3" },
     { name = "pefile", specifier = ">=2022.5.30" },
@@ -78,11 +78,11 @@ test = [
 
 [[package]]
 name = "abi3info"
-version = "2026.9.25"
+version = "2026.12.29"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/79/69/e297e349b9ce7190f24acb38d8417ef90cb202899faf7fe66d21b257b750/abi3info-2026.9.25.tar.gz", hash = "sha256:bfca7d2845517c15cee1ae5c4be0d4803070ac6837e9b0c4da1317b72b64dbc9", size = 21102, upload-time = "2026-09-25T22:50:38.088Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d5/3b/7485c16570cf5296a9f12083336da94b8893a9b9cfd4ea9e8d39fb15b847/abi3info-2026.12.29.tar.gz", hash = "sha256:c1bf3ac16eb7e2aacb120c0f7618599ccd26b625c64e4dd034dddd3a81bf06c3", size = 22742, upload-time = "2026-12-29T19:27:36.889Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d1/43/982c1a3084bc6237a49c806931e461e9e9518e2515332b6d05e9b65ca317/abi3info-2026.9.25-py3-none-any.whl", hash = "sha256:d5cbf46f358a4e0cafa171572adb67e5dce14a1b316e3c9f577234dbafcd5214", size = 20603, upload-time = "2026-09-25T22:50:36.717Z" },
+    { url = "https://files.pythonhosted.org/packages/72/56/b855f59ef259a4a51ced505831cb145156a685de0784398a95475bfce9b6/abi3info-2026.12.29-py3-none-any.whl", hash = "sha256:270e2f1bef8cc4e7179456a7a5ecbb594ab58169c02dac8d923542e950eca9d3", size = 22238, upload-time = "2026-12-29T19:27:35.976Z" },
 ]
 
 [[package]]
