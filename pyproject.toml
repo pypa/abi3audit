@@ -1,8 +1,10 @@
 [project]
 name = "abi3audit"
+version = "0.0.27"
 description = "Scans Python wheels for abi3 violations and inconsistencies"
 readme = "README.md"
 requires-python = ">=3.11"
+import-names = ["abi3audit"]
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "William Woodruff", email = "william@trailofbits.com" }]
@@ -23,7 +25,6 @@ dependencies = [
   "requests >= 2.32.5",
   "rich >= 12.5.1",
 ]
-dynamic = ["version"]
 
 [project.urls]
 Homepage = "https://pypi.org/project/abi3audit/"
@@ -39,8 +40,11 @@ lint = ["interrogate", "mypy", "ruff", "types-requests"]
 test = ["coverage[toml]", "pretend", "pytest", "pytest-cov"]
 
 [build-system]
-requires = ["flit_core >=3.11,<5"]
-build-backend = "flit_core.buildapi"
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
 
 [tool.coverage.run]
 omit = ["abi3audit/_vendor/*"]
