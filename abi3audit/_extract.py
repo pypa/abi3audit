@@ -7,6 +7,7 @@ from __future__ import annotations
 import glob
 import logging
 from collections.abc import Iterator
+from importlib import metadata
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -17,7 +18,7 @@ from packaging import utils
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.tags import Tag
 
-from abi3audit import __version__, _object
+from abi3audit import _object
 from abi3audit._cache import caching_session
 from abi3audit._state import console, status
 
@@ -223,7 +224,7 @@ class PyPIExtractor:
         self.parent = None
         self._session = caching_session()
         self._session.headers.update(
-            {"Accept-Encoding": "gzip", "User-Agent": f"abi3audit/{__version__}"}
+            {"Accept-Encoding": "gzip", "User-Agent": f"abi3audit/{metadata.version('abi3audit')}"}
         )
 
     def __iter__(self) -> Iterator[_object.SharedObject]:

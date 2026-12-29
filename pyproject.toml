@@ -1,46 +1,53 @@
-[build-system]
-requires = ["flit_core >=3.11,<5"]
-build-backend = "flit_core.buildapi"
-
 [project]
 name = "abi3audit"
-dynamic = ["version"]
+version = "0.0.27"
 description = "Scans Python wheels for abi3 violations and inconsistencies"
 readme = "README.md"
+requires-python = ">=3.11"
+import-names = ["abi3audit"]
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "William Woodruff", email = "william@trailofbits.com" }]
 classifiers = [
-  "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3",
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
   "Topic :: Security",
 ]
 dependencies = [
-  "abi3info >= 2026.09.25",
+  "abi3info >= 2026.12.29",
   "kaitaistruct ~= 0.10",
   "packaging >= 21.3",
   "pefile >= 2022.5.30",
   "pyelftools >= 0.29",
-  "requests >= 2.32.5",
   "requests-cache >= 0.9.6",
+  "requests >= 2.32.5",
   "rich >= 12.5.1",
 ]
-requires-python = ">=3.10"
 
 [project.urls]
 Homepage = "https://pypi.org/project/abi3audit/"
 Issues = "https://github.com/pypa/abi3audit/issues"
 Source = "https://github.com/pypa/abi3audit"
 
-[dependency-groups]
-test = ["pytest", "pytest-cov", "pretend", "coverage[toml]"]
-lint = ["interrogate", "mypy", "ruff", "types-requests"]
-dev = [{ include-group = "test" }, { include-group = "lint" }]
-
 [project.scripts]
 abi3audit = "abi3audit._cli:main"
+
+[dependency-groups]
+dev = [{ include-group = "lint" }, { include-group = "test" }]
+lint = ["interrogate", "mypy", "ruff", "types-requests"]
+test = ["coverage[toml]", "pretend", "pytest", "pytest-cov"]
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.coverage.run]
+omit = ["abi3audit/_vendor/*"]
 
 [tool.interrogate]
 exclude = ["env", "test", "codegen"]
@@ -63,9 +70,6 @@ warn_return_any = true
 warn_unreachable = true
 warn_unused_configs = true
 warn_unused_ignores = true
-
-[tool.coverage.run]
-omit = ["abi3audit/_vendor/*"]
 
 [tool.ruff]
 line-length = 100

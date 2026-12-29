@@ -10,13 +10,13 @@ import logging
 import os
 import sys
 from collections import defaultdict
+from importlib import metadata
 from typing import Any
 
 from abi3info.models import PyVersion
 from rich import traceback
 from rich.logging import RichHandler
 
-from abi3audit import __version__
 from abi3audit._audit import AuditError, AuditResult, audit
 from abi3audit._extract import (
     Extractor,
@@ -174,7 +174,9 @@ def main() -> None:
         prog="abi3audit",
         description="Scans Python extensions for abi3 and abi3t violations and inconsistencies",
     )
-    parser.add_argument("-V", "--version", action="version", version=f"%(prog)s {__version__}")
+    parser.add_argument(
+        "-V", "--version", action="version", version=f"%(prog)s {metadata.version('abi3audit')}"
+    )
     parser.add_argument(
         "specs",
         metavar="SPEC",
