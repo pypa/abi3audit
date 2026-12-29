@@ -10,10 +10,27 @@ permissions: {}
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
     steps:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v10.4.2
       - run: make lint
+
+  check-lock:
+    name: Check Actions lockfile
+    runs-on: ubuntu-slim
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: gh actions-lock
+        env:
+          GH_ACTIONS_LOCK_VERSION: "v0.5.1"
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh extension install github/gh-actions-lock --pin "${GH_ACTIONS_LOCK_VERSION}"
+          gh actions-lock --verify
