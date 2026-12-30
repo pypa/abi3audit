@@ -30,6 +30,7 @@ class AuditResult:
     computed: PyVersion
     non_abi3_symbols: set[Symbol]
     future_abi3_objects: set[Function | Data]
+    missing_modexports: set[Symbol]
 
     def is_abi3(self) -> bool:
         return len(self.non_abi3_symbols) == 0
@@ -48,10 +49,15 @@ class AuditResult:
             "future_abi3_objects": {
                 obj.symbol.name: str(obj.added) for obj in self.future_abi3_objects
             },
+            "missing_modexports": self.missing_modexports,
         }
 
     def __bool__(self) -> bool:
-        return self.is_abi3() and self.is_abi3_baseline_compatible()
+        return (
+            self.is_abi3()
+            and self.is_abi3_baseline_compatible()
+            and len(self.missing_modexports) == 0
+        )
 
     def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
         """
@@ -62,7 +68,9 @@ class AuditResult:
 
         If no problems are found, renders a short "OK" message.
         """
-        has_violations = self.non_abi3_symbols or self.computed > self.baseline
+        has_violations = (
+            self.non_abi3_symbols or self.computed > self.baseline or self.missing_modexports
+        )
         if has_violations:
             table = Table()
             table.add_column("Symbol")
@@ -80,16 +88,37 @@ class AuditResult:
                 table.add_row(sym.name, "not ABI3")
             for obj in self.future_abi3_objects:
                 table.add_row(obj.symbol.name, str(obj.added))
+            for sym in self.missing_modexports:
+                table.add_row(sym.name, "no matching PyModExport function")
             yield table
         else:
             yield f"[green]:thumbs_up: {self.so}"
 
 
-def audit(so: SharedObject, assume_minimum_abi3: PyVersion | None = PyVersion(3, 2)) -> AuditResult:
+def _check_init_functions(init_function_symbols: set[Symbol], is_abi3t: bool) -> set[Symbol]:
+    if not is_abi3t:
+        return set()
+    missing_modexports = set()
+    symbol_names = {sym.name for sym in init_function_symbols}
+    for symbol in init_function_symbols:
+        name = symbol.name
+        if name.startswith(("PyInit_", "PyInitU_")):
+            expected_name = "PyModExport" + name[len("PyInit") :]
+            if expected_name not in symbol_names:
+                missing_modexports.add(symbol)
+    return missing_modexports
+
+
+def audit(
+    so: SharedObject,
+    assume_minimum_abi3: PyVersion | None = PyVersion(3, 2),
+    is_abi3t: bool | None = None,
+) -> AuditResult:
     # We might fail to retrieve a minimum abi3 baseline if our context
     # (the shared object or its containing wheel) isn't actually tagged
     # as abi3 compatible.
     baseline = so.abi3_version(assume_lowest=assume_minimum_abi3)
+    is_abi3t = so.is_abi3t() if is_abi3t is None else is_abi3t
     if baseline is None:
         raise AuditError("failed to determine ABI version baseline: not abi3 tagged?")
 
@@ -100,6 +129,7 @@ def audit(so: SharedObject, assume_minimum_abi3: PyVersion | None = PyVersion(3,
     computed = baseline
     non_abi3_symbols = set()
     future_abi3_objects = set()
+    init_functions = set()
 
     status.update(f"{so}: analyzing symbols")
     logger.debug(f"auditing {so}")
@@ -122,12 +152,16 @@ def audit(so: SharedObject, assume_minimum_abi3: PyVersion | None = PyVersion(3,
                 # be multiple if a shared object contains multiple extensions;
                 # see https://github.com/pypa/abi3audit/issues/111.
                 if sym.name.startswith(("PyInit_", "PyInitU_", "PyModExport_", "PyModExportU_")):
+                    init_functions.add(sym)
                     continue
                 # Local symbols are fine, since they are inlined functions
                 # from the CPython limited API.
                 if sym.visibility != "local":
                     non_abi3_symbols.add(sym)
+        missing_modexports = _check_init_functions(init_functions, is_abi3t)
     except Exception as exc:
         raise AuditError(f"failed to collect symbols in shared object: {exc}") from exc
 
-    return AuditResult(so, baseline, computed, non_abi3_symbols, future_abi3_objects)
+    return AuditResult(
+        so, baseline, computed, non_abi3_symbols, future_abi3_objects, missing_modexports
+    )

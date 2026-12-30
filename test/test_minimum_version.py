@@ -31,30 +31,31 @@ def test_ensure_version(version, ok):
 
 
 @pytest.mark.parametrize(
-    "filename, assumed, baseline",
+    "filename, assumed, baseline, is_abi3t",
     (
-        ("foo.abi3.so", None, PyVersion(3, 2)),
-        ("foo.abi3t.so", None, PyVersion(3, 15)),
-        ("foo.abi3t.so", PyVersion(3, 2), PyVersion(3, 15)),
-        ("foo.abi3t.so", PyVersion(3, 16), PyVersion(3, 16)),
+        ("foo.abi3.so", None, PyVersion(3, 2), False),
+        ("foo.abi3t.so", None, PyVersion(3, 15), True),
+        ("foo.abi3t.so", PyVersion(3, 2), PyVersion(3, 15), True),
+        ("foo.abi3t.so", PyVersion(3, 16), PyVersion(3, 16), True),
     ),
 )
-def test_bare_object_baseline(tmp_path, filename, assumed, baseline):
+def test_bare_object_baseline(tmp_path, filename, assumed, baseline, is_abi3t):
     path = tmp_path / filename
     path.touch()
     so = _SharedObjectBase(SharedObjectExtractor(SharedObjectSpec(path)))
     assert so.abi3_version(assumed) == baseline
+    assert so.is_abi3t() == is_abi3t
 
 
 @pytest.mark.parametrize(
-    "tag, baseline",
+    "tag, baseline, is_abi3t",
     (
-        ("cp310-abi3", PyVersion(3, 10)),
-        ("cp315-abi3.abi3t", PyVersion(3, 15)),
-        ("cp316-abi3t", PyVersion(3, 16)),
+        ("cp310-abi3", PyVersion(3, 10), False),
+        ("cp315-abi3.abi3t", PyVersion(3, 15), True),
+        ("cp316-abi3t", PyVersion(3, 16), True),
     ),
 )
-def test_wheel_baseline(tmp_path, tag, baseline):
+def test_wheel_baseline(tmp_path, tag, baseline, is_abi3t):
     wheel = tmp_path / f"foo-1.0-{tag}-linux_x86_64.whl"
     wheel.touch()
     path = tmp_path / "foo.so"
@@ -62,3 +63,4 @@ def test_wheel_baseline(tmp_path, tag, baseline):
     parent = WheelExtractor(WheelSpec(wheel))
     so = _SharedObjectBase(SharedObjectExtractor(SharedObjectSpec(path), parent=parent))
     assert so.abi3_version(PyVersion(3, 2)) == baseline
+    assert so.is_abi3t() == is_abi3t
