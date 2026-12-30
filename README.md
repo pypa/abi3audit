@@ -152,7 +152,8 @@ yields:
               "non_abi3_symbols": [],
               "future_abi3_objects": {
                 "PyUnicode_AsUTF8AndSize": "3.10"
-              }
+              },
+              "missing_modexports": []
             }
           }
         ],
@@ -165,7 +166,8 @@ yields:
               "baseline": "3.7",
               "computed": "3.7",
               "non_abi3_symbols": [],
-              "future_abi3_objects": {}
+              "future_abi3_objects": {},
+              "missing_modexports": []
             }
           }
         ]
@@ -179,7 +181,10 @@ yields:
 
 `abi3audit` checks `abi3t` extensions against the same Stable ABI database used
 for `abi3` and recognizes Python 3.15's `PyModExport_*` and `PyModExportU_*`
-export hooks.
+export hooks. `PyInit_` and `PyInitU_` functions that do not have a corresponding
+`PyModexport_` or `PyModexportU_` function are reported as an abi3t violation
+since they will probably result in an invalid used of the opaque `PyModuleDef`
+structure.
 
 ## Limitations
 

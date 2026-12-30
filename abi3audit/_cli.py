@@ -224,6 +224,12 @@ def main() -> None:
         action=_PyVersionAction,
         help="assumed abi3 version (3.x, with x>=2) if it cannot be detected",
     )
+    parser.add_argument(
+        "--abi3t",
+        action="store_true",
+        default=None,
+        help="Apply extra rules for abi3t",
+    )
     args = parser.parse_args()
 
     if args.debug:
@@ -254,7 +260,9 @@ def main() -> None:
                 status.update(f"{spec}: auditing {so}")
 
                 try:
-                    result = audit(so, assume_minimum_abi3=args.assume_minimum_abi3)
+                    result = audit(
+                        so, assume_minimum_abi3=args.assume_minimum_abi3, is_abi3t=args.abi3t
+                    )
                     all_passed = all_passed and bool(result)
                 except AuditError as exc:
                     # TODO(ww): Refine exceptions and error states here.

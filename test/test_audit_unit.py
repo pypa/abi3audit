@@ -12,8 +12,10 @@ class SharedObject:
     symbols: Iterator[Symbol]
     baseline: PyVersion
     computed: PyVersion
+    is_abi3t: bool = False
     future_abi3_objects: Iterator[Function] = field(default_factory=list)
     non_abi3_symbols: Iterator[Symbol] = field(default_factory=list)
+    missing_modexports: Iterator[Symbol] = field(default_factory=list)
 
     def abi3_version(self, assume_lowest) -> PyVersion:
         return self.baseline
@@ -92,13 +94,59 @@ shared_objects = [
             Symbol("PyModExportU_md_bja", "global"),
         ],
     ),
+    SharedObject(
+        baseline=PyVersion(3, 15),
+        computed=PyVersion(3, 15),
+        is_abi3t=False,
+        symbols=[
+            Symbol("PyInit_spam"),
+        ],
+        # PyInit_spam is fine because we aren't abi3t
+        missing_modexports=[],
+    ),
+    SharedObject(
+        baseline=PyVersion(3, 15),
+        computed=PyVersion(3, 15),
+        is_abi3t=True,
+        symbols=[
+            Symbol("PyInit_spam"),
+            Symbol("PyInitU_md_bja"),
+        ],
+        missing_modexports=[
+            Symbol("PyInit_spam"),
+            Symbol("PyInitU_md_bja"),
+        ],
+    ),
+    SharedObject(
+        baseline=PyVersion(3, 15),
+        computed=PyVersion(3, 15),
+        is_abi3t=True,
+        symbols=[
+            Symbol("PyInit_spam"),
+            Symbol("PyInitU_md_bja"),
+            Symbol("PyModExport_spam"),
+            Symbol("PyModExportU_md_bja"),
+        ],
+        missing_modexports=[],
+    ),
+    SharedObject(
+        baseline=PyVersion(3, 15),
+        computed=PyVersion(3, 15),
+        is_abi3t=True,
+        symbols=[
+            Symbol("PyModExport_spam"),
+            Symbol("PyModExportU_md_bja"),
+        ],
+        missing_modexports=[],
+    ),
 ]
 
 
 @pytest.mark.parametrize("so", shared_objects)
 def test_audit_result_unit_test(so):
-    result = audit(so, so.baseline)
+    result = audit(so, so.baseline, so.is_abi3t)
     assert result.baseline == so.baseline
     assert result.computed == so.computed
     assert result.future_abi3_objects == set(so.future_abi3_objects)
     assert result.non_abi3_symbols == set(so.non_abi3_symbols)
+    assert result.missing_modexports == set(so.missing_modexports)

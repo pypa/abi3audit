@@ -69,6 +69,13 @@ class _SharedObjectBase:
         # With no wheel tags and no filename tag, fall back on the assumed ABI version.
         return assume_lowest
 
+    def is_abi3t(self) -> bool:
+        if self._extractor.parent is not None:
+            # If any tagsets can be marked as abi33 we treat it as abi3t.
+            tagset = self._extractor.parent.tagset
+            return any(t.abi == "abi3t" for t in tagset)
+        return ".abi3t" in self._extractor.path.suffixes
+
     def __str__(self) -> str:
         parents = []
         current = self._extractor.parent
